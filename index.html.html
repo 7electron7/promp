@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PromptEducaIA v2.0</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:0;background:#eef2f7}
+header{background:linear-gradient(135deg,#2563eb,#1e3a8a);color:#fff;padding:22px;text-align:center}
+.container{max-width:1200px;margin:auto;padding:20px}
+.card{background:#fff;border-radius:12px;padding:18px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.step{display:none}.step.active{display:block}
+label{display:block;font-weight:600;margin-top:10px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+textarea{min-height:320px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+button{padding:12px 18px;border:none;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;margin:6px}
+small{color:#555}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎓 PromptEducaIA v2.0</h1>
+<p>Asistente de Ingeniería de Prompts para Docentes</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>Paso 1 · Perfil</h2>
+<div id="s1" class="step active">
+<label>Perfil docente</label>
+<select id="perfil">
+<option>Educación Básica</option>
+<option>Enseñanza Media</option>
+<option>Educación Técnico Profesional</option>
+<option>Capacitación Docente</option>
+</select>
+
+<label>Módulo</label>
+<select id="modulo">
+<option>Planificación</option>
+<option>Evaluación</option>
+<option>Rúbrica</option>
+<option>Actividad Inclusiva</option>
+<option>Presentaciones IA</option>
+</select>
+<button onclick="next(2)">Siguiente ▶</button>
+</div>
+
+<div id="s2" class="step">
+<h2>Paso 2 · Contexto</h2>
+<div class="grid">
+<div>
+<label>Asignatura</label><input id="asig">
+<label>Curso</label><input id="curso">
+<label>Tema</label><input id="tema">
+</div>
+<div>
+<label>Objetivo de Aprendizaje</label><textarea id="oa" style="min-height:120px"></textarea>
+<label>Duración</label><input id="duracion">
+</div>
+</div>
+<button onclick="prev(1)">◀ Anterior</button>
+<button onclick="next(3)">Siguiente ▶</button>
+</div>
+
+<div id="s3" class="step">
+<h2>Paso 3 · Opciones específicas</h2>
+<div id="dynamic"></div>
+<button onclick="prev(2)">◀ Anterior</button>
+<button onclick="generar()">⚡ Generar Prompt</button>
+</div>
+</div>
+
+<div class="card">
+<h2>Prompt generado</h2>
+<button onclick="copiar()">📋 Copiar</button>
+<button onclick="descargar()">💾 Guardar TXT</button>
+<textarea id="salida"></textarea>
+<small>Versión 2.0: arquitectura tipo asistente, lista para ampliar con nuevos módulos.</small>
+</div>
+
+</div>
+
+<script>
+const dyn=document.getElementById("dynamic");
+document.getElementById("modulo").addEventListener("change",render);
+render();
+
+function next(n){document.querySelectorAll(".step").forEach(s=>s.classList.remove("active"));document.getElementById("s"+n).classList.add("active");}
+function prev(n){next(n);}
+
+function render(){
+ const m=document.getElementById("modulo").value;
+ if(m==="Presentaciones IA"){
+ dyn.innerHTML=`
+ <label>Plataforma</label>
+ <select id="plat">
+ <option>Canva Magic Design</option>
+ <option>Gamma</option>
+ <option>Google Slides + Gemini</option>
+ <option>ChatGPT</option>
+ <option>PowerPoint Copilot</option>
+ </select>
+
+ <label>Estilo visual</label>
+ <select id="estilo">
+ <option>Profesional</option>
+ <option>Moderno</option>
+ <option>Tecnológico</option>
+ <option>Premium (TED)</option>
+ </select>
+
+ <label>Cantidad de diapositivas</label>
+ <select id="diapos">
+ <option>10</option><option>12</option><option>15</option><option>20</option>
+ </select>`;
+ } else {
+ dyn.innerHTML="<p>Este módulo utilizará la información del contexto para generar un prompt profesional.</p>";
+ }
+}
+
+function generar(){
+ const m=document.getElementById("modulo").value;
+ let p=`Actúa como un experto en diseño curricular, didáctica, evaluación, DUA e ingeniería de prompts.
+
+Perfil: ${perfil.value}
+Módulo: ${m}
+Asignatura: ${asig.value}
+Curso: ${curso.value}
+Tema: ${tema.value}
+Objetivo de Aprendizaje:
+${oa.value}
+
+Duración: ${duracion.value}
+
+Contextualiza los aprendizajes utilizando situaciones auténticas y cercanas a los estudiantes.`;
+
+ if(m==="Presentaciones IA"){
+ p+=`
+
+Genera una presentación optimizada para ${plat.value}.
+
+Estilo visual: ${estilo.value}
+Número de diapositivas: ${diapos.value}
+
+Para CADA diapositiva indica:
+- Título
+- Objetivo
+- Contenido
+- Imagen sugerida
+- Iconos
+- Actividad
+- Notas del docente
+
+Requisitos obligatorios:
+- Aprovecha entre el 90 % y el 100 % del área útil de cada diapositiva.
+- Utiliza toda la altura y anchura disponibles.
+- Evita grandes espacios en blanco.
+- Distribuye equilibradamente los elementos en la parte superior, central e inferior.
+- Si existe poco contenido, complétalo con fotografías, diagramas, líneas de tiempo, iconografía o infografías.
+- Sugiere paleta de colores, tipografía y animaciones discretas.
+- Aplica principios de aprendizaje multimedia de Mayer.
+- Entrega un resultado listo para copiar directamente en la plataforma seleccionada.`;
+ } else {
+ p+=`
+
+Desarrolla una propuesta completa, estructurada, práctica y lista para usar en el aula. Incluye evaluación formativa, estrategias de participación activa, adaptaciones DUA y recursos sugeridos.`;
+ }
+
+ salida.value=p;
+}
+
+function copiar(){salida.select();document.execCommand("copy");alert("Prompt copiado");}
+function descargar(){
+ const blob=new Blob([salida.value],{type:"text/plain"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="PromptEducaIA_prompt.txt";
+ a.click();
+}
+</script>
+</body>
+</html>
